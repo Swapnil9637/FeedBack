@@ -4,6 +4,9 @@ import './index.css'
 import App from './App.jsx'
 import { HelmetProvider } from 'react-helmet-async'
 import { TracePilotProvider } from '@swapnil454/tracepilot/react'
+import { startBrowserProfiling } from './tracepilot-browser-profiler'
+
+startBrowserProfiling();
 
 const tracePilotAllowedCorsUrls = [/.*/]
 
