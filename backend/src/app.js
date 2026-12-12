@@ -16,69 +16,8 @@ initExpressObservability();
 // ==========================================
 // 2. Continuous Profiling (CPU & Memory)
 // ==========================================
-let pprof;
-try {
-  pprof = require('@datadog/pprof');
-} catch (error) {
-  console.warn(`[Profiling] Native profiler unavailable; profiling disabled: ${error.message}`);
-}
-const axios = require('axios');
-
-const PROFILING_ENDPOINT = 'https://deployraai.onrender.com/api/observability/profiles/v1/profiles';
-const PROJECT_ID = '6aaaeb61b44c3e52e9fba443';
-const SERVICE_NAME_FOR_PROFILE = 'FeedBack-backend'; 
-const PROFILING_INTERVAL_MS = 60 * 1000; // Run every 60 seconds
-
-let profileCounter = 0; 
-if (pprof) {
-  pprof.heap.start(512 * 1024, 64);
-}
-
-async function sendProfileData(buffer, profileType) {
-  try {
-    await axios.post(PROFILING_ENDPOINT, buffer, {
-      headers: {
-        'x-project-id': PROJECT_ID,
-        'x-service-name': SERVICE_NAME_FOR_PROFILE,
-        'x-profile-type': profileType,
-        'Content-Type': 'application/octet-stream',
-      },
-      maxContentLength: Infinity,
-      maxBodyLength: Infinity,
-    });
-    console.log(`[Profiling] ${profileType} profile ${profileCounter} sent successfully!`);
-  } catch (error) {
-    const errorDetails = error.response ? `${error.response.status}: ${JSON.stringify(error.response.data)}` : error.message;
-    console.error(`[Profiling] Failed to send ${profileType} profile ${profileCounter}: ${errorDetails}`);
-  }
-}
-
-function startContinuousProfiling() {
-  if (!pprof) return;
-
-  console.log('[Profiling] Initializing continuous CPU and Memory profiling...');
-  const captureAndSend = async () => {
-    profileCounter++;
-    try {
-      console.log(`[Profiling] Capturing CPU & Memory profiles ${profileCounter}...`);
-      
-      const cpuProfile = await pprof.time.profile({ durationMillis: 10000 });
-      const cpuBuffer = await pprof.encode(cpuProfile);
-      await sendProfileData(cpuBuffer, 'cpu');
-
-      const heapProfile = await pprof.heap.profile();
-      const heapBuffer = await pprof.encode(heapProfile);
-      await sendProfileData(heapBuffer, 'memory');
-    } catch (error) {
-      console.error(`[Profiling] Error during profiling interval ${profileCounter}:`, error);
-    }
-  };
-
-  setImmediate(captureAndSend);
-  setInterval(captureAndSend, PROFILING_INTERVAL_MS);
-}
-
-startContinuousProfiling();
+const { startNodeProfiling } = require('./tracepilot-node-profiler');
+startNodeProfiling();
 
 // ==========================================
 // 3. Express App Setup
