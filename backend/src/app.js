@@ -33,8 +33,14 @@ const userRoutes = require('./routes/users');
 const storeRoutes = require('./routes/stores');
 const ratingRoutes = require('./routes/ratings');
 const dashboardRouter = require('./routes/dashboard');
+const { createFirewallMiddleware } = require("@swapnil454/tracepilot/firewall");
 
 const app = express();
+app.use(createFirewallMiddleware({
+  projectId: "6aaaeb61b44c3e52e9fba443",
+  policyRefreshMs: 15000,
+  failOpen: true,
+}));
 const PORT = process.env.PORT || 8000;
 
 // Apply the Request tracing middleware here!
